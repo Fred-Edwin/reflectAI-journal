@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { createJournalEntry, updateJournalEntry } from '@/lib/actions'
-import { MOOD_EMOJIS, MOOD_LABELS } from '@/lib/constants'
+import { MOOD_COLORS, MOOD_LABELS, MOOD_DESCRIPTIONS } from '@/lib/constants'
 import { Save, Sparkles, Loader2, Lightbulb } from 'lucide-react'
 import { PromptSelector } from './prompt-selector'
 
@@ -105,12 +105,12 @@ export function JournalEntryForm({ initialEntry }: Props) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Entry Form */}
-      <div className="space-y-6">
+      <div className="space-y-8">
         {/* Title */}
         <div>
-          <Label htmlFor="title" className="text-sm font-medium text-gray-700">
+          <Label htmlFor="title" className="text-sm font-medium text-foreground">
             Title (optional)
           </Label>
           <Input
@@ -125,11 +125,11 @@ export function JournalEntryForm({ initialEntry }: Props) {
 
         {/* Mood Selector */}
         <div>
-          <Label className="text-sm font-medium text-gray-700 mb-3 block">
-            How are you feeling? (optional)
+          <Label className="text-sm font-medium text-foreground mb-4 block">
+            How are you feeling today? (optional)
           </Label>
-          <div className="flex space-x-2">
-            {Object.entries(MOOD_EMOJIS).map(([value, emoji]) => {
+          <div className="grid grid-cols-5 gap-3">
+            {Object.entries(MOOD_COLORS).map(([value, colorClass]) => {
               const numValue = parseInt(value)
               const isSelected = mood === numValue
               return (
@@ -137,16 +137,21 @@ export function JournalEntryForm({ initialEntry }: Props) {
                   key={value}
                   type="button"
                   onClick={() => setMood(isSelected ? null : numValue)}
-                  className={`p-3 rounded-lg border-2 transition-all hover:scale-105 ${
+                  className={`p-4 rounded-xl border-2 transition-all duration-200 hover:scale-105 ${
                     isSelected 
-                      ? 'border-blue-400 bg-blue-50' 
-                      : 'border-gray-200 bg-white hover:border-gray-300'
+                      ? 'border-primary bg-primary/10 dark:bg-primary/20 shadow-md' 
+                      : 'border-border bg-card hover:border-primary/50 hover:shadow-sm'
                   }`}
                 >
-                  <div className="text-center">
-                    <div className="text-2xl mb-1">{emoji}</div>
-                    <div className="text-xs text-gray-600">
-                      {MOOD_LABELS[numValue as keyof typeof MOOD_LABELS]}
+                  <div className="text-center space-y-3">
+                    <div className={`w-6 h-6 rounded-full ${colorClass} mx-auto shadow-sm`}></div>
+                    <div className="space-y-1">
+                      <div className="text-xs font-semibold text-foreground uppercase tracking-wide">
+                        {MOOD_LABELS[numValue as keyof typeof MOOD_LABELS]}
+                      </div>
+                      <div className="text-xs text-muted-foreground font-medium">
+                        {MOOD_DESCRIPTIONS[numValue as keyof typeof MOOD_DESCRIPTIONS]}
+                      </div>
                     </div>
                   </div>
                 </button>
@@ -180,7 +185,7 @@ export function JournalEntryForm({ initialEntry }: Props) {
         {/* Content */}
         <div>
           <div className="flex items-center justify-between mb-2">
-            <Label htmlFor="content" className="text-sm font-medium text-gray-700">
+            <Label htmlFor="content" className="text-sm font-medium text-foreground">
               Your thoughts
             </Label>
             {!isEditMode && !showPrompts && content.length >= 50 && (
@@ -207,7 +212,7 @@ You can write about anything - your day, your thoughts, your goals, or just stre
             maxLength={MAX_CHARACTERS + 100} // Allow slight overage for better UX
           />
           <div className="flex justify-between items-center mt-2">
-            <div className={`text-sm ${isOverLimit ? 'text-red-600' : 'text-gray-500'}`}>
+            <div className={`text-sm font-medium ${isOverLimit ? 'text-destructive' : 'text-muted-foreground'}`}>
               {isOverLimit ? (
                 <>⚠️ {Math.abs(charactersRemaining)} characters over limit</>
               ) : (
@@ -216,12 +221,12 @@ You can write about anything - your day, your thoughts, your goals, or just stre
             </div>
             <div className="text-sm">
               {lastSaved && (
-                <span className="text-green-600">
+                <span className="text-green-600 dark:text-green-400 font-medium">
                   ✓ Saved {formatDistanceToNow(lastSaved, { addSuffix: true })}
                 </span>
               )}
               {hasUnsavedChanges && !isPending && (
-                <span className="text-amber-600 ml-2">
+                <span className="text-amber-600 dark:text-amber-400 ml-2 font-medium">
                   • Unsaved changes
                 </span>
               )}
@@ -231,7 +236,7 @@ You can write about anything - your day, your thoughts, your goals, or just stre
       </div>
 
       {/* Action Buttons */}
-      <div className="flex flex-col sm:flex-row gap-4 pt-6 border-t border-gray-200">
+      <div className="flex flex-col sm:flex-row gap-4 pt-6 border-t border-border">
         <Button
           onClick={handleSave}
           disabled={isPending || isOverLimit || content.length < 10}
@@ -254,7 +259,7 @@ You can write about anything - your day, your thoughts, your goals, or just stre
         </Button>
 
         {hasUnsavedChanges && (
-          <p className="text-sm text-amber-600 flex items-center sm:ml-auto">
+          <p className="text-sm text-amber-600 dark:text-amber-400 flex items-center sm:ml-auto font-medium">
             You have unsaved changes
           </p>
         )}

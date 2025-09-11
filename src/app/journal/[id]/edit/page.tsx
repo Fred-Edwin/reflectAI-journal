@@ -66,7 +66,7 @@ export default async function EditEntryPage({ params }: Props) {
                 Edit your entry
               </h2>
               <p className="text-gray-600">
-                Make changes to your journal entry. Your changes will be saved when you click "Update Entry".
+                Make changes to your journal entry. Your changes will be saved when you click &quot;Update Entry&quot;.
               </p>
             </div>
             

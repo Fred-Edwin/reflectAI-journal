@@ -29,33 +29,41 @@ export default async function DashboardPage() {
       <DashboardHeader userFirstName={user.firstName} />
 
       {/* Main Content */}
-      <main className="max-w-full mx-auto px-6 sm:px-8 lg:px-12 py-6">
-        <div className="grid lg:grid-cols-5 gap-6">
+      <main className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-8">
+        <div className="grid lg:grid-cols-4 gap-8">
           {/* Stats Sidebar */}
           <div className="lg:col-span-1">
-            <Suspense fallback={<div className="animate-pulse bg-card rounded-lg h-32 shadow-sm" />}>
-              <DashboardStats />
-            </Suspense>
+            <div className="sticky top-8">
+              <Suspense fallback={<div className="animate-pulse bg-card rounded-lg h-32 shadow-sm" />}>
+                <DashboardStats />
+              </Suspense>
+            </div>
           </div>
 
           {/* Journal Entries */}
-          <div className="lg:col-span-4">
-            <Card className="journal-card bg-card border-border shadow-md">
-              <CardHeader className="pb-4">
-                <CardTitle className="flex items-center justify-between text-foreground text-xl">
-                  <span>Journal Entries</span>
-                  <Link href="/journal/new">
-                    <Button variant="outline" size="sm" className="border-border hover:bg-secondary">
-                      <Plus className="h-4 w-4 mr-2" />
-                      Write
-                    </Button>
-                  </Link>
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="pt-0">
-                <FilterableEntryList entries={entries} />
-              </CardContent>
-            </Card>
+          <div className="lg:col-span-3">
+            <div className="space-y-6">
+              {/* Header Section */}
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-2xl font-bold text-foreground tracking-tight">Your Journal</h2>
+                  <p className="text-muted-foreground font-medium">Track your thoughts and insights</p>
+                </div>
+                <Link href="/journal/new">
+                  <Button className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-6">
+                    <Plus className="h-4 w-4 mr-2" />
+                    New Entry
+                  </Button>
+                </Link>
+              </div>
+              
+              {/* Entries Content */}
+              <Card className="journal-card bg-card border-border shadow-sm">
+                <CardContent className="p-6">
+                  <FilterableEntryList entries={entries} />
+                </CardContent>
+              </Card>
+            </div>
           </div>
         </div>
       </main>

@@ -7,24 +7,34 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38B2AC?logo=tailwind-css)](https://tailwindcss.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
-ReflectAI Journal is a thoughtful journaling application that combines the therapeutic benefits of writing with AI-powered insights. Write your thoughts, track your mood, and receive personalized reflections that help you grow and understand yourself better.
+ReflectAI Journal is a sophisticated dual-mode application that combines journaling with professional AI therapy. **Journal Mode** offers traditional journaling with AI-powered insights, while **Therapy Mode** provides real-time therapeutic conversations with specialized AI therapists. Write your thoughts, track your mood, engage in therapy sessions, and receive personalized guidance for personal growth and mental wellness.
 
 ## ✨ Features
 
-### Core Features
+### Journal Mode
 - **Secure Journaling**: Write and save journal entries with complete privacy and professional-grade security
 - **Professional Mood Tracking**: Track emotional states with clean color-coded indicators (no emojis)
 - **AI-Powered Gold Insights**: Get personalized reflections with premium gold-themed AI interface
 - **Real-time Streaming**: Watch AI insights generate in real-time with elegant animations
 - **Executive Dashboard**: Professional analytics with business-focused metrics and KPIs
 
+### Therapy Mode
+- **Professional AI Therapy**: Real-time conversations with specialized AI therapists
+- **Multiple Therapy Approaches**: General therapy, CBT, Mindfulness, Anxiety, and Depression support
+- **Session Management**: Complete session lifecycle with start, pause, resume, and end capabilities
+- **Conversation History**: Full access to past therapy sessions with searchable conversation logs
+- **Session Analytics**: Track therapy progress with session statistics and insights
+- **Streaming Responses**: Real-time AI therapist responses with natural conversation flow
+
 ### Advanced Features
+- **Dual-Mode Navigation**: Seamless switching between Journal and Therapy modes with smart context awareness
 - **Advanced Search & Filtering**: Enterprise-grade search with content, mood, date, and AI reflection filters
 - **Strategic Prompts**: 70+ curated prompts designed for ambitious professionals and entrepreneurs
 - **Full Theme Synchronization**: Seamless light/dark mode switching across all pages
-- **Professional Typography**: Clean, modern design optimized for serious journaling
+- **Professional Typography**: Clean, modern design optimized for serious journaling and therapy
 - **Responsive Design**: Optimized for productivity on desktop, tablet, and mobile devices
 - **Enterprise Authentication**: Protected by Clerk with social login and session management
+- **Data Persistence**: All journal entries and therapy sessions securely stored with full conversation history
 
 ## 🚀 Quick Start
 
@@ -141,17 +151,31 @@ NEXT_PUBLIC_APP_URL="http://localhost:3000"
 src/
 ├── app/                          # Next.js App Router
 │   ├── (auth)/                   # Authentication pages
-│   ├── api/ai/reflect/           # AI reflection API
-│   ├── dashboard/                # Main dashboard
-│   ├── journal/                  # Journal pages
+│   ├── api/
+│   │   ├── ai/reflect/           # AI reflection API
+│   │   └── therapy/              # Therapy mode APIs
+│   │       ├── chat/             # Streaming therapy conversations
+│   │       ├── session/          # Session management
+│   │       ├── session/end/      # Session termination
+│   │       ├── message/          # Message persistence
+│   │       └── messages/[id]/    # Message retrieval
+│   ├── dashboard/                # Main dashboard (Journal mode)
+│   ├── journal/                  # Journal pages and entries
+│   ├── therapy/                  # Therapy mode pages
+│   │   ├── [id]/                 # Individual session view
+│   │   ├── continue/[id]/        # Continue active sessions
+│   │   └── new/                  # Start new therapy session
 │   └── globals.css               # Global styles
 ├── components/
 │   ├── ui/                       # shadcn/ui components
 │   ├── auth/                     # Authentication components
 │   ├── dashboard/                # Dashboard components
-│   └── journal/                  # Journal-specific components
+│   ├── journal/                  # Journal-specific components
+│   └── therapy/                  # Therapy mode components
+│       ├── therapy-chat-interface.tsx    # New session chat
+│       └── therapy-continue-interface.tsx # Continue session chat
 ├── lib/
-│   ├── actions.ts                # Server Actions
+│   ├── actions.ts                # Server Actions (Journal + Therapy)
 │   ├── ai.ts                     # AI integration
 │   ├── auth.ts                   # Authentication helpers
 │   ├── constants.ts              # App constants
@@ -183,20 +207,37 @@ npm run db:push          # Push schema to database
 
 ### Database Schema
 
-The application uses four main tables:
+The application uses six main tables:
+
+**Journal Mode:**
 - `user_preferences` - User settings and preferences
 - `journal_entries` - Journal entries with content and metadata
 - `ai_reflections` - AI-generated insights for entries
-- `ai_usage_limits` - Rate limiting for AI features
 
-### AI System
+**Therapy Mode:**
+- `therapy_sessions` - Therapy session metadata and lifecycle management
+- `therapy_messages` - Individual messages within therapy conversations
 
-The AI reflection system:
+**Shared:**
+- `ai_usage_limits` - Rate limiting for AI features (journal reflections + therapy sessions)
+
+### AI Systems
+
+**Journal AI Reflection System:**
 - Analyzes current entry + last 3 entries + mood patterns
 - Provides supportive, coach-like insights (2-3 sentences)
 - Streams responses for better UX
 - Implements rate limiting (10 reflections/day)
 - Uses OpenAI GPT-4o-mini for cost efficiency
+
+**Therapy AI Conversation System:**
+- Professional AI therapist with specialized therapeutic approaches
+- Support for General Therapy, CBT, Mindfulness, Anxiety, and Depression modalities
+- Real-time streaming conversations with contextual awareness
+- Session-based conversation history and continuity
+- Therapeutic system prompts tailored for each therapy type
+- Complete session lifecycle management (start, pause, resume, end)
+- Message persistence with full conversation replay capabilities
 
 ## 🔒 Security & Privacy
 

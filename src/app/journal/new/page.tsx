@@ -20,36 +20,46 @@ export default async function NewEntryPage() {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="bg-card border-b border-border">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between py-4">
-            <Link href="/dashboard">
-              <Button variant="ghost" className="flex items-center space-x-2">
-                <ArrowLeft className="h-4 w-4" />
-                <span>Back to Dashboard</span>
-              </Button>
-            </Link>
-            <div className="flex items-center space-x-4">
-              <h1 className="text-xl font-semibold text-foreground">New Entry</h1>
-              <ThemeToggle />
+      <header className="bg-card border-b border-border shadow-sm">
+        <div className="max-w-5xl mx-auto px-6 sm:px-8 lg:px-12">
+          <div className="flex items-center justify-between py-6">
+            <div className="flex items-center space-x-6">
+              <Link href="/dashboard">
+                <Button variant="ghost" className="flex items-center space-x-2 hover:bg-secondary">
+                  <ArrowLeft className="h-4 w-4" />
+                  <span>Dashboard</span>
+                </Button>
+              </Link>
+              <div className="h-6 w-px bg-border"></div>
+              <div>
+                <h1 className="text-xl font-bold text-foreground tracking-tight">New Entry</h1>
+                <p className="text-sm text-muted-foreground font-medium">Create your journal entry</p>
+              </div>
             </div>
+            <ThemeToggle />
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="bg-card rounded-xl shadow-sm border border-border p-8">
-          <div className="mb-6">
-            <h2 className="text-2xl font-bold text-foreground mb-2">
-              What's on your mind?
-            </h2>
-            <p className="text-muted-foreground">
-              Take a moment to reflect on your thoughts, feelings, or experiences.
-            </p>
+      <main className="max-w-5xl mx-auto px-6 sm:px-8 lg:px-12 py-8">
+        <div className="max-w-4xl mx-auto">
+          <div className="bg-card rounded-xl shadow-sm border border-border overflow-hidden">
+            <div className="bg-gradient-to-r from-primary/5 to-primary/10 p-8 border-b border-border">
+              <div className="max-w-2xl">
+                <h2 className="text-2xl font-bold text-foreground mb-3 tracking-tight">
+                  What&apos;s on your mind?
+                </h2>
+                <p className="text-muted-foreground font-medium leading-relaxed">
+                  Take a moment to reflect on your thoughts, feelings, or experiences. Your insights matter.
+                </p>
+              </div>
+            </div>
+            
+            <div className="p-8">
+              <JournalEntryForm />
+            </div>
           </div>
-          
-          <JournalEntryForm />
         </div>
       </main>
     </div>

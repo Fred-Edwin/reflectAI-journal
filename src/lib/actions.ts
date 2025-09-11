@@ -5,7 +5,7 @@ import { auth } from '@clerk/nextjs/server'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { db } from './db'
-import { journalEntries, aiReflections, aiUsageLimits, userPreferences } from './schema'
+import { journalEntries, aiReflections, aiUsageLimits, userPreferences, therapySessions, therapyMessages } from './schema'
 import { journalEntrySchema } from './validations'
 // AI functions moved to streaming API endpoint
 import { desc, eq, and, sql, inArray } from 'drizzle-orm'
@@ -224,5 +224,203 @@ export async function getUserStats() {
   } catch (error) {
     console.error('Failed to get user stats:', error)
     return { totalEntries: 0, currentStreak: 0 }
+  }
+}
+
+// Therapy Session Actions
+export async function createTherapySession(sessionType: string = 'general') {
+  const { userId } = await auth()
+  if (!userId) {
+    throw new Error('Unauthorized')
+  }
+
+  try {
+    const [session] = await db.insert(therapySessions).values({
+      userId,
+      sessionType,
+      status: 'active',
+      title: `${sessionType.charAt(0).toUpperCase() + sessionType.slice(1)} Session`,
+    }).returning()
+
+    revalidatePath('/therapy')
+    return { success: true, sessionId: session.id }
+    
+  } catch (error) {
+    console.error('Failed to create therapy session:', error)
+    throw new Error('Failed to create therapy session')
+  }
+}
+
+export async function addTherapyMessage(sessionId: string, role: 'user' | 'assistant', content: string) {
+  const { userId } = await auth()
+  if (!userId) {
+    throw new Error('Unauthorized')
+  }
+
+  try {
+    const [message] = await db.insert(therapyMessages).values({
+      sessionId,
+      userId,
+      role,
+      content,
+    }).returning()
+
+    return { success: true, messageId: message.id }
+    
+  } catch (error) {
+    console.error('Failed to add therapy message:', error)
+    throw new Error('Failed to save message')
+  }
+}
+
+export async function endTherapySession(sessionId: string, summary?: string) {
+  const { userId } = await auth()
+  if (!userId) {
+    throw new Error('Unauthorized')
+  }
+
+  try {
+    // Calculate session duration
+    const session = await db
+      .select()
+      .from(therapySessions)
+      .where(and(
+        eq(therapySessions.id, sessionId),
+        eq(therapySessions.userId, userId)
+      ))
+      .limit(1)
+
+    if (session.length === 0) {
+      throw new Error('Session not found')
+    }
+
+    const startTime = session[0].startedAt
+    const endTime = new Date()
+    const duration = startTime ? Math.round((endTime.getTime() - startTime.getTime()) / (1000 * 60)) : 0
+
+    // Update session
+    await db
+      .update(therapySessions)
+      .set({
+        status: 'completed',
+        endedAt: endTime,
+        duration,
+        summary: summary || null,
+        updatedAt: endTime,
+      })
+      .where(and(
+        eq(therapySessions.id, sessionId),
+        eq(therapySessions.userId, userId)
+      ))
+
+    revalidatePath('/therapy')
+    return { success: true }
+    
+  } catch (error) {
+    console.error('Failed to end therapy session:', error)
+    throw new Error('Failed to end session')
+  }
+}
+
+export async function getTherapySessions(page = 1, limit = 10) {
+  const { userId } = await auth()
+  if (!userId) {
+    throw new Error('Unauthorized')
+  }
+
+  const offset = (page - 1) * limit
+
+  try {
+    const sessions = await db
+      .select()
+      .from(therapySessions)
+      .where(eq(therapySessions.userId, userId))
+      .orderBy(desc(therapySessions.createdAt))
+      .limit(limit)
+      .offset(offset)
+
+    return sessions
+    
+  } catch (error) {
+    console.error('Failed to fetch therapy sessions:', error)
+    throw new Error('Failed to load therapy sessions')
+  }
+}
+
+export async function getTherapyMessages(sessionId: string) {
+  const { userId } = await auth()
+  if (!userId) {
+    throw new Error('Unauthorized')
+  }
+
+  try {
+    const messages = await db
+      .select()
+      .from(therapyMessages)
+      .where(and(
+        eq(therapyMessages.sessionId, sessionId),
+        eq(therapyMessages.userId, userId)
+      ))
+      .orderBy(therapyMessages.createdAt)
+
+    return messages
+    
+  } catch (error) {
+    console.error('Failed to fetch therapy messages:', error)
+    throw new Error('Failed to load messages')
+  }
+}
+
+export async function getTherapyStats() {
+  const { userId } = await auth()
+  if (!userId) {
+    throw new Error('Unauthorized')
+  }
+
+  try {
+    // Get total sessions
+    const [totalSessions] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(therapySessions)
+      .where(eq(therapySessions.userId, userId))
+
+    // Get active session
+    const activeSessions = await db
+      .select()
+      .from(therapySessions)
+      .where(and(
+        eq(therapySessions.userId, userId),
+        eq(therapySessions.status, 'active')
+      ))
+      .limit(1)
+
+    // Get sessions this week
+    const weekStart = new Date()
+    weekStart.setDate(weekStart.getDate() - weekStart.getDay())
+    weekStart.setHours(0, 0, 0, 0)
+
+    const [weekSessions] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(therapySessions)
+      .where(and(
+        eq(therapySessions.userId, userId),
+        sql`${therapySessions.createdAt} >= ${weekStart.toISOString()}`
+      ))
+
+    return {
+      totalSessions: totalSessions.count,
+      activeSession: activeSessions[0] || null,
+      weekSessions: weekSessions.count,
+      weeklyGoal: 2, // This could be configurable per user
+    }
+    
+  } catch (error) {
+    console.error('Failed to get therapy stats:', error)
+    return { 
+      totalSessions: 0, 
+      activeSession: null, 
+      weekSessions: 0, 
+      weeklyGoal: 2 
+    }
   }
 }

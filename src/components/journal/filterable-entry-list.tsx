@@ -40,7 +40,7 @@ export function FilterableEntryList({ entries }: Props) {
               No entries found
             </h3>
             <p className="text-muted-foreground max-w-sm mx-auto">
-              Try adjusting your search terms or filters to find the entries you're looking for
+              Try adjusting your search terms or filters to find the entries you&apos;re looking for
             </p>
           </div>
         ) : (

@@ -4,7 +4,7 @@
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { MOOD_EMOJIS, MOOD_LABELS } from '@/lib/constants'
+import { MOOD_COLORS, MOOD_LABELS } from '@/lib/constants'
 import { formatDistanceToNow } from 'date-fns'
 import { MoreVertical, Edit, Trash2 } from 'lucide-react'
 import { DeleteEntryDialog } from './delete-entry-dialog'
@@ -38,12 +38,8 @@ export function EntryCard({ entry }: Props) {
           <div className="flex items-center space-x-3">
             {entry.mood && (
               <div className="flex items-center space-x-2">
-                <div className={`w-3 h-3 rounded-full ${
-                  entry.mood === 1 ? 'bg-red-500' :
-                  entry.mood === 2 ? 'bg-orange-500' :
-                  entry.mood === 3 ? 'bg-yellow-500' :
-                  entry.mood === 4 ? 'bg-green-500' :
-                  'bg-blue-500'
+                <div className={`w-3 h-3 rounded-full shadow-sm ${
+                  MOOD_COLORS[entry.mood as keyof typeof MOOD_COLORS]
                 }`} />
                 <Badge variant="secondary" className="text-xs bg-secondary text-secondary-foreground font-medium px-2 py-1">
                   {MOOD_LABELS[entry.mood as keyof typeof MOOD_LABELS]}

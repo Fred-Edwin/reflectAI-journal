@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 // Note: Will implement basic select dropdowns with native elements for now
 import { Search, Filter, X, Calendar, Sparkles } from 'lucide-react'
-import { MOOD_EMOJIS, MOOD_LABELS } from '@/lib/constants'
+import { MOOD_LABELS } from '@/lib/constants'
 
 interface JournalEntry {
   id: string

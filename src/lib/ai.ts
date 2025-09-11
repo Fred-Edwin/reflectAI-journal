@@ -1,7 +1,7 @@
 // src/lib/ai.ts
 import OpenAI from 'openai'
 import { JournalEntry } from './schema'
-import { MOOD_EMOJIS, MOOD_LABELS } from './constants'
+import { MOOD_LABELS } from './constants'
 
 export interface AIReflectionContext {
   currentEntry: JournalEntry
