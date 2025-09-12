@@ -105,12 +105,20 @@ export default async function TherapyDashboardPage() {
                   <h2 className="text-2xl font-bold text-foreground tracking-tight">AI Therapy Sessions</h2>
                   <p className="text-muted-foreground font-medium">Professional-grade AI therapy conversations</p>
                 </div>
-                <Link href="/therapy/new">
-                  <Button className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-6">
-                    <Plus className="h-4 w-4 mr-2" />
-                    New Session
-                  </Button>
-                </Link>
+                <div className="flex items-center space-x-3">
+                  <Link href="/therapy/premium">
+                    <Button variant="outline" className="border-orange-200 text-orange-600 hover:bg-orange-50 dark:border-orange-800 dark:text-orange-400 dark:hover:bg-orange-900/20 font-semibold px-6">
+                      <TrendingUp className="h-4 w-4 mr-2" />
+                      Go Premium
+                    </Button>
+                  </Link>
+                  <Link href="/therapy/new">
+                    <Button className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-6">
+                      <Plus className="h-4 w-4 mr-2" />
+                      New Session
+                    </Button>
+                  </Link>
+                </div>
               </div>
               
               {/* Session Types */}

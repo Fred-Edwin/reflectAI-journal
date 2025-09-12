@@ -36,6 +36,15 @@ ReflectAI Journal is a sophisticated dual-mode application that combines journal
 - **Enterprise Authentication**: Protected by Clerk with social login and session management
 - **Data Persistence**: All journal entries and therapy sessions securely stored with full conversation history
 
+### Premium Payment Integration
+- **M-Pesa Daraja API**: Direct integration with Safaricom's M-Pesa payment system
+- **Interactive Pricing Cards**: Animated selection with hover effects and visual feedback
+- **Real-time Payment Processing**: STK Push integration with status monitoring
+- **Smart Payment UX**: Progressive disclosure with selection-based payment buttons
+- **Secure Transactions**: Webhook verification and comprehensive error handling
+- **Rate Limiting Protection**: Intelligent polling with progressive backoff
+- **Production Ready**: Full sandbox testing with production deployment support
+
 ## 🚀 Quick Start
 
 ### Prerequisites
@@ -44,6 +53,7 @@ ReflectAI Journal is a sophisticated dual-mode application that combines journal
 - Neon PostgreSQL database
 - Clerk account for authentication
 - OpenAI API key
+- M-Pesa Daraja API credentials (for payments)
 
 ### Installation
 
@@ -105,6 +115,17 @@ OPENAI_API_KEY="sk-..."
 ### Application
 ```bash
 NEXT_PUBLIC_APP_URL="http://localhost:3000"
+```
+
+### M-Pesa Payment Integration (Daraja API)
+```bash
+MPESA_CONSUMER_KEY="your_consumer_key"
+MPESA_CONSUMER_SECRET="your_consumer_secret"
+MPESA_ENVIRONMENT="sandbox"  # or "production"
+MPESA_SHORTCODE="174379"     # Sandbox shortcode
+MPESA_PASSKEY="your_passkey"
+MPESA_CALLBACK_URL="https://yourdomain.com/api/payments/webhook"
+MPESA_TIMEOUT_URL="https://yourdomain.com/api/payments/timeout"
 ```
 
 ## 🎨 Professional UI Design
@@ -171,6 +192,9 @@ src/
 │   ├── auth/                     # Authentication components
 │   ├── dashboard/                # Dashboard components
 │   ├── journal/                  # Journal-specific components
+│   ├── payments/                 # Payment integration components
+│   │   ├── payment-button.tsx     # M-Pesa payment dialog
+│   │   └── premium-therapy-pricing.tsx # Interactive pricing cards
 │   └── therapy/                  # Therapy mode components
 │       ├── therapy-chat-interface.tsx    # New session chat
 │       └── therapy-continue-interface.tsx # Continue session chat
@@ -180,6 +204,7 @@ src/
 │   ├── auth.ts                   # Authentication helpers
 │   ├── constants.ts              # App constants
 │   ├── db.ts                     # Database connection
+│   ├── mpesa.ts                  # M-Pesa Daraja API integration
 │   ├── prompts.ts                # Journal prompts
 │   ├── schema.ts                 # Database schema
 │   ├── utils.ts                  # Utility functions
@@ -220,6 +245,11 @@ The application uses six main tables:
 
 **Shared:**
 - `ai_usage_limits` - Rate limiting for AI features (journal reflections + therapy sessions)
+
+**Payment Integration:**
+- M-Pesa payments handled through API routes with webhook verification
+- Transaction logging and premium status management
+- Secure payment processing with Daraja API integration
 
 ### AI Systems
 
